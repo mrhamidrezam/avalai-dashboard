@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>هزینه و مصرف | AvalAI</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="wrap line">
+      <strong class="brand" dir="ltr"
+        ><svg width="32" height="32" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="10" fill="#087e6e" />
+          <path d="M7 23L15 8H18L25 23H21L16.5 13L11 23Z" fill="white" />
+          <circle cx="16" cy="21" r="2" fill="#b5fca9" /></svg
+        >AvalAI</strong
+      ><span class="local">داشبورد محلی</span>
+      <div class="push line">
+        <span id="today"></span
+        ><span class="clock">تهران <b id="clock" dir="ltr"></b></span
+        ><button id="clear">پاک کردن اطلاعات</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="connect">
+      <div class="line">
+        <h1>هزینه و مصرف API</h1>
+        <span id="balance" class="push"></span>
+      </div>
+      <div class="line form">
+        <label
+          >نوع حساب<select id="mode">
+            <option value="personal">شخصی</option>
+            <option value="org">سازمانی</option>
+            <option value="project">پروژه</option>
+          </select></label
+        >
+        <label id="projectBox" hidden
+          >شناسه پروژه<input dir="ltr" id="project" placeholder="proj_…"
+        /></label>
+        <label class="grow"
+          ><span id="keyLabel">کلید شخصی API</span
+          ><input
+            type="password"
+            dir="ltr"
+            id="key"
+            autocomplete="off"
+            placeholder="aa-…"
+            spellcheck="false"
+        /></label>
+        <label
+          >بازهٔ گزارش<select id="hours">
+            <option value="24">۲۴ ساعت اخیر</option>
+            <option value="1">یک ساعت اخیر</option>
+            <option value="168">۷ روز اخیر</option>
+            <option value="720">۳۰ روز اخیر</option>
+            <option value="">تاریخ دلخواه</option>
+          </select></label
+        >
+        <label hidden id="fromBox"
+          >از تاریخ میلادی<input id="from" type="date" /><small
+            id="fromFa"
+          ></small></label
+        ><label hidden id="toBox"
+          >تا تاریخ میلادی<input id="to" type="date" /><small id="toFa"></small
+        ></label>
+        <button id="go">دریافت گزارش ←</button>
+      </div>
+      <div class="line extra">
+        <details>
+          <summary>محدود کردن گزارش به یک کلید خاص</summary>
+          <label
+            >شناسهٔ کلید (UUID) در AvalAI، اختیاری<input
+              id="keyId"
+              dir="ltr"
+              placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+          /></label>
+        </details>
+        <small
+          >کلید فقط در حافظهٔ این صفحه می‌ماند و از طریق سرویس محلی به
+          api.avalai.ir ارسال می‌شود.</small
+        >
+      </div>
+      <button id="stop" hidden>توقف دریافت</button>
+    </section>
+
+    <p role="status" id="msg"></p>
+    <div id="intro">
+      <h2>گزارش‌های این صفحه</h2>
+      <div class="features">
+        <section>
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 5H20M4 12H15M4 19H10" />
+          </svg>
+          <h3>مدل‌ها</h3>
+          <span>کسر نقدی، اعتبار مصرفی و سهم هر مدل</span
+          ><small>خروجی CSV</small>
+        </section>
+        <section>
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 19V12H7V19ZM10 19V5H14V19ZM17 19V9H21V19Z" />
+          </svg>
+          <h3>مصرف روزانه</h3>
+          <span>روند هزینه با تاریخ میلادی و شمسی</span><small>خروجی CSV</small>
+        </section>
+        <section>
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 4H21V20H3ZM3 10H21M9 10V20" />
+          </svg>
+          <h3>ریز درخواست‌ها</h3>
+          <span>جزئیات توکن، زمان، وضعیت و IP</span><small>خروجی CSV</small>
+        </section>
+      </div>
+    </div>
+    <div id="report" hidden>
+      <div class="line">
+        <h2 id="period"></h2>
+        <button class="push" id="resetFilters">حذف فیلترها</button>
+      </div>
+      <div class="line filters">
+        <input
+          class="grow"
+          id="search"
+          placeholder="شناسه، مدل، کلید یا IP"
+        /><select id="suffix" aria-label="انتهای کلید"></select
+        ><select id="model" aria-label="مدل"></select>
+      </div>
+      <p id="note"></p>
+      <div class="cards">
+        <section>کسر نقدی · تومان<b id="paid"></b></section>
+        <section>بسته و هدیه · تومان<b id="grant"></b></section>
+        <section>درخواست‌ها<b id="count"></b></section>
+        <section>مجموع توکن‌ها<b id="tokens"></b></section>
+      </div>
+      <section class="tokens">
+        <div>هزینه · UNIT<b id="cost"></b></div>
+        <div>ورودی<b id="input"></b></div>
+        <div>خروجی<b id="output"></b></div>
+        <div>کش<b id="cached"></b></div>
+        <div>استدلال<b id="reasoning"></b></div>
+      </section>
+      <div class="plots">
+        <section>
+          <div class="line">
+            <h2>کسر نقدی هر مدل</h2>
+            <small class="push">تومان · سهم از کل</small>
+          </div>
+          <div id="bars"></div>
+        </section>
+        <section>
+          <div class="line">
+            <h2>روند کسر نقدی</h2>
+            <small class="push">تومان · زمان ثبت در تهران</small>
+          </div>
+          <div id="trend"></div>
+        </section>
+      </div>
+      <section>
+        <div class="line">
+          <h2>هزینه به تفکیک مدل</h2>
+          <button id="modelCSV" class="push">↓ CSV مدل‌ها</button>
+        </div>
+        <small
+          >برای دیدن درخواست‌های یک مدل، نامش را انتخاب کنید. مبالغ به تومان
+          هستند.</small
+        >
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>مدل</th>
+                <th>کسر نقدی</th>
+                <th>بسته و هدیه</th>
+                <th>مجموع مصرف</th>
+                <th>سهم نقدی</th>
+                <th>درخواست</th>
+                <th>توکن</th>
+                <th>UNIT</th>
+              </tr>
+            </thead>
+            <tbody id="modelRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="daily">
+        <div class="line">
+          <h2>مصرف روزانه</h2>
+          <button id="dayCSV" class="push">↓ CSV روزانه</button>
+        </div>
+        <small>روز ثبت هزینه به وقت تهران · مبالغ به تومان</small>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>میلادی / شمسی</th>
+                <th>کسر نقدی</th>
+                <th>بسته و هدیه</th>
+                <th>مجموع مصرف</th>
+                <th>درخواست</th>
+                <th>توکن</th>
+                <th>UNIT</th>
+              </tr>
+            </thead>
+            <tbody id="days"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="requests">
+        <div class="line">
+          <h2>ریز درخواست‌ها</h2>
+          <select class="push" id="order" aria-label="ترتیب">
+            <option value="time">جدیدترین</option>
+            <option value="paid">بیشترین کسر نقدی</option>
+            <option value="unit">بیشترین UNIT</option>
+            <option value="total">بیشترین توکن</option></select
+          ><button id="csv">↓ CSV درخواست‌ها</button>
+        </div>
+        <small
+          >زمان شروع به وقت تهران · هر خروجی شامل همهٔ ردیف‌های فیلترشده
+          است.</small
+        >
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>میلادی / شمسی</th>
+                <th>ساعت</th>
+                <th>مدل</th>
+                <th>نقدی (تومان)</th>
+                <th>بسته (تومان)</th>
+                <th>ورودی</th>
+                <th>خروجی</th>
+                <th>توکن</th>
+                <th>UNIT</th>
+                <th>وضعیت</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+        <div class="line foot">
+          <button id="prev">قبلی</button><span id="page"></span
+          ><button id="next">بعدی</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="detail">
+    <div class="line">
+      <h3>جزئیات درخواست</h3>
+      <button class="push" id="close">بستن ×</button>
+    </div>
+    <div id="info"></div>
+  </dialog>
+  <script src="app.js"></script>
+</html>
